@@ -24,6 +24,14 @@ async def get_case(case_id: int) -> dict:
       r.raise_for_status()
       return r.json()
 
+@mcp.tool()
+async def create_case(title: str, client_name: str, notes: str = "") -> dict:
+    """Create a new case. title and client_name are required; notes is optional. Returns the created case with its id."""
+    async with httpx.AsyncClient() as client:
+      r = await client.post(f"{API_BASE}/cases", json={"title": title, "client": client_name, "notes": notes})
+      r.raise_for_status()
+      return r.json()
+
 
 if __name__ == "__main__":
   mcp.run(transport="stdio")

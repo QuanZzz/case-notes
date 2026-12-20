@@ -3,7 +3,9 @@
 A small legal case-notes service, built with Claude as my coding agent to practise AI-native development and MCP.
 
 - **REST API** (`main.py`, FastAPI): create, list, search and read case notes.
-- **MCP server** (`mcp_server.py`): exposes `search_cases` and `get_case` as tools, so Claude Desktop can answer questions like "Find cases about contract disputes" from the API.
+- **MCP server** (`mcp_server.py`): exposes `search_cases`, `get_case` and `create_case` as tools, so Claude Desktop can answer questions like "Find cases about contract disputes" or "Create a case for Acme Inc" through the API.
+
+Flow: Claude Desktop → MCP server (stdio) → HTTP → FastAPI. The MCP server holds no data; it only calls the API.
 
 ## How I direct the agent
 
@@ -20,7 +22,7 @@ One real example: `search_cases` failed in Claude Desktop while `get_case` worke
 uv sync
 uv run fastapi dev main.py     # API on http://127.0.0.1:8000
 uv run pytest -q               # tests
-uv run mcp_server.py           # MCP server (stdio), API must be running
+uv run mcp_server.py           # only for debugging; Claude Desktop starts it for you
 ```
 
 Claude Desktop config (`claude_desktop_config.json`):
@@ -29,11 +31,18 @@ Claude Desktop config (`claude_desktop_config.json`):
 {
   "mcpServers": {
     "case-notes": {
-      "command": "uv",
+      "command": "/full/path/to/uv",
       "args": ["--directory", "/path/to/case-notes", "run", "mcp_server.py"]
     }
   }
 }
 ```
 
+Run `which uv` to get the full path; Claude Desktop may not find `uv` on its own.
+
 Seed data is made up. Storage is in memory and resets on restart.
+
+## Next steps
+
+- Swap in-memory storage for PostgreSQL. The MCP server talks only to the API, so it would not need to change.
+- Run the MCP server over HTTP so it can be deployed remotely instead of as a local subprocess.
