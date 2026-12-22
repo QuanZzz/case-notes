@@ -55,8 +55,8 @@ def list_cases(q: str | None = None):
 
 @app.get("/cases/{case_id}", response_model=Case)
 def get_case(case_id: int):
-  with get_conn() as conn:
-      row = conn.execute("SELECT * FROM cases WHERE id = ?", (case_id,)).fetchone()
-  if row is None:
-      raise HTTPException(status_code=404, detail="Case not found")
-  return Case(**dict(row))
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM cases WHERE id = ?", (case_id,)).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Case not found")
+    return Case(**dict(row))
