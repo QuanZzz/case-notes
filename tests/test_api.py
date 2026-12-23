@@ -39,3 +39,19 @@ def test_create_case_assigns_new_id():
 def test_create_case_rejects_empty_title():
     r = client.post("/cases", json={"title": "", "client": "Test Co"})
     assert r.status_code == 422
+
+def test_delete_case_and_404():
+  r = client.delete('/cases/1')
+  assert r.status_code == 204
+
+  assert client.get('/cases/1').status_code == 404
+
+  assert client.delete("/cases/999").status_code == 404
+
+def test_patch_updates_only_given_fields():
+  r = client.patch("/cases/1", json={"notes": "urgent"})
+  assert r.status_code == 200
+  assert r.json()["notes"] == "urgent"
+  assert r.json()["title"] == "Smith v. Jones"
+
+  assert client.patch("/cases/999", json={"notes": "x"}).status_code == 404
